@@ -25,7 +25,7 @@ public class ResourceChecker : EditorWindow
 	private bool IncludeScriptReferences = true;
 	private bool IncludeGuiElements = true;
 	private bool IncludeLightmapTextures = true;
-	private bool thingsMissing = false;
+	private bool hasMissingItems = false;
 
 	private InspectType ActiveInspectType = InspectType.Textures;
 
@@ -48,11 +48,11 @@ public class ResourceChecker : EditorWindow
 	private bool ctrlPressed = false;
 
 	private static int MinWidth = 475;
-	private Color defColor;
+	private Color defaultGuiColor;
 
 	private bool collectedInPlayingMode;
 
-	[MenuItem("Window/Resource Checker")]
+	[MenuItem("Window/handcircus/Resource Checker")]
 	private static void Init()
 	{
 		ResourceChecker window = (ResourceChecker)EditorWindow.GetWindow(typeof(ResourceChecker));
@@ -62,7 +62,7 @@ public class ResourceChecker : EditorWindow
 
 	private void OnGUI()
 	{
-		defColor = GUI.color;
+		defaultGuiColor = GUI.color;
 		IncludeDisabledObjects =
 			GUILayout.Toggle(IncludeDisabledObjects, "Include disabled objects", GUILayout.Width(300));
 		IncludeSpriteAnimations =
@@ -74,7 +74,7 @@ public class ResourceChecker : EditorWindow
 		IncludeGuiElements = GUILayout.Toggle(IncludeGuiElements, "Look in GUI elements", GUILayout.Width(300));
 		IncludeLightmapTextures =
 			GUILayout.Toggle(IncludeLightmapTextures, "Look in Lightmap textures", GUILayout.Width(300));
-		GUI.color = defColor;
+		GUI.color = defaultGuiColor;
 		GUILayout.BeginArea(new Rect(position.width - 85, 5, 100, 65));
 		if (GUILayout.Button("Calculate", GUILayout.Width(80), GUILayout.Height(40)))
 			CheckResources();
@@ -84,7 +84,7 @@ public class ResourceChecker : EditorWindow
 		RemoveDestroyedResources();
 
 		GUILayout.Space(30);
-		if (thingsMissing == true)
+		if (hasMissingItems == true)
 		{
 			EditorGUI.HelpBox(new Rect(8, 93, 300, 25), "Some GameObjects are missing graphical elements.",
 				MessageType.Error);
@@ -96,7 +96,7 @@ public class ResourceChecker : EditorWindow
 		GUILayout.Label("Meshes " + ActiveMeshDetails.Count + " - " + TotalMeshVertices + " verts");
 		GUILayout.EndHorizontal();
 
-		if (thingsMissing == true)
+		if (hasMissingItems == true)
 		{
 			ActiveInspectType = (InspectType)GUILayout.Toolbar((int)ActiveInspectType, inspectToolbarStringsWithMissing);
 		}
@@ -132,7 +132,7 @@ public class ResourceChecker : EditorWindow
 			ActiveMaterials.Clear();
 			ActiveMeshDetails.Clear();
 			MissingObjects.Clear();
-			thingsMissing = false;
+			hasMissingItems = false;
 			collectedInPlayingMode = Application.isPlaying;
 		}
 
@@ -314,17 +314,17 @@ public class ResourceChecker : EditorWindow
 			GUILayout.Box(tex, GUILayout.Width(ThumbnailWidth), GUILayout.Height(ThumbnailHeight));
 
 			if (tDetails.instance == true)
-				GUI.color = new Color(0.8f, 0.8f, defColor.b, 1.0f);
+				GUI.color = new Color(0.8f, 0.8f, defaultGuiColor.b, 1.0f);
 			if (tDetails.isgui == true)
-				GUI.color = new Color(defColor.r, 0.95f, 0.8f, 1.0f);
+				GUI.color = new Color(defaultGuiColor.r, 0.95f, 0.8f, 1.0f);
 			if (tDetails.isSky)
-				GUI.color = new Color(0.9f, defColor.g, defColor.b, 1.0f);
+				GUI.color = new Color(0.9f, defaultGuiColor.g, defaultGuiColor.b, 1.0f);
 			if (GUILayout.Button(tDetails.texture.name, GUILayout.Width(150)))
 			{
 				SelectObject(tDetails.texture, ctrlPressed);
 			}
 
-			GUI.color = defColor;
+			GUI.color = defaultGuiColor;
 
 			string sizeLabel = "" + tDetails.texture.width + "x" + tDetails.texture.height;
 			if (tDetails.isCubeMap) sizeLabel += "x6";
@@ -386,17 +386,17 @@ public class ResourceChecker : EditorWindow
 					GUILayout.Height(ThumbnailHeight));
 
 				if (tDetails.instance == true)
-					GUI.color = new Color(0.8f, 0.8f, defColor.b, 1.0f);
+					GUI.color = new Color(0.8f, 0.8f, defaultGuiColor.b, 1.0f);
 				if (tDetails.isgui == true)
-					GUI.color = new Color(defColor.r, 0.95f, 0.8f, 1.0f);
+					GUI.color = new Color(defaultGuiColor.r, 0.95f, 0.8f, 1.0f);
 				if (tDetails.isSky)
-					GUI.color = new Color(0.9f, defColor.g, defColor.b, 1.0f);
+					GUI.color = new Color(0.9f, defaultGuiColor.g, defaultGuiColor.b, 1.0f);
 				if (GUILayout.Button(tDetails.material.name, GUILayout.Width(150)))
 				{
 					SelectObject(tDetails.material, ctrlPressed);
 				}
 
-				GUI.color = defColor;
+				GUI.color = defaultGuiColor;
 
 				string shaderLabel = tDetails.material.shader != null ? tDetails.material.shader.name : "no shader";
 				GUILayout.Label(shaderLabel, GUILayout.Width(200));
@@ -456,13 +456,13 @@ public class ResourceChecker : EditorWindow
 				if (name == null || name.Count() < 1)
 					name = tDetails.FoundInMeshFilters[0].gameObject.name;
 				if (tDetails.instance == true)
-					GUI.color = new Color(0.8f, 0.8f, defColor.b, 1.0f);
+					GUI.color = new Color(0.8f, 0.8f, defaultGuiColor.b, 1.0f);
 				if (GUILayout.Button(name, GUILayout.Width(150)))
 				{
 					SelectObject(tDetails.mesh, ctrlPressed);
 				}
 
-				GUI.color = defColor;
+				GUI.color = defaultGuiColor;
 				string sizeLabel = "" + tDetails.mesh.vertexCount + " vert";
 
 				GUILayout.Label(sizeLabel, GUILayout.Width(100));
@@ -489,9 +489,9 @@ public class ResourceChecker : EditorWindow
 				}
 				else
 				{
-					GUI.color = new Color(defColor.r, defColor.g, defColor.b, 0.5f);
+					GUI.color = new Color(defaultGuiColor.r, defaultGuiColor.g, defaultGuiColor.b, 0.5f);
 					GUILayout.Label("   0 skinned mesh");
-					GUI.color = defColor;
+					GUI.color = defaultGuiColor;
 				}
 
 				if (tDetails.StaticBatchingEnabled.Count > 0)
@@ -507,9 +507,9 @@ public class ResourceChecker : EditorWindow
 				}
 				else
 				{
-					GUI.color = new Color(defColor.r, defColor.g, defColor.b, 0.5f);
+					GUI.color = new Color(defaultGuiColor.r, defaultGuiColor.g, defaultGuiColor.b, 0.5f);
 					GUILayout.Label("   0 static batching");
-					GUI.color = defColor;
+					GUI.color = defaultGuiColor;
 				}
 
 
@@ -532,18 +532,18 @@ public class ResourceChecker : EditorWindow
 			switch (dMissing.type)
 			{
 				case "mesh":
-					GUI.color = new Color(0.8f, 0.8f, defColor.b, 1.0f);
+					GUI.color = new Color(0.8f, 0.8f, defaultGuiColor.b, 1.0f);
 					break;
 				case "sprite":
-					GUI.color = new Color(defColor.r, 0.8f, 0.8f, 1.0f);
+					GUI.color = new Color(defaultGuiColor.r, 0.8f, 0.8f, 1.0f);
 					break;
 				case "material":
-					GUI.color = new Color(0.8f, defColor.g, 0.8f, 1.0f);
+					GUI.color = new Color(0.8f, defaultGuiColor.g, 0.8f, 1.0f);
 					break;
 			}
 
 			GUILayout.Label(dMissing.type);
-			GUI.color = defColor;
+			GUI.color = defaultGuiColor;
 			GUILayout.EndHorizontal();
 		}
 
@@ -598,7 +598,7 @@ public class ResourceChecker : EditorWindow
 		ActiveMaterials.Clear();
 		ActiveMeshDetails.Clear();
 		MissingObjects.Clear();
-		thingsMissing = false;
+		hasMissingItems = false;
 
 		Renderer[] renderers = FindObjects<Renderer>();
 
@@ -644,7 +644,7 @@ public class ResourceChecker : EditorWindow
 					tMissing.type = "sprite";
 					tMissing.name = tSpriteRenderer.transform.name;
 					MissingObjects.Add(tMissing);
-					thingsMissing = true;
+					hasMissingItems = true;
 				}
 			}
 		}
@@ -783,7 +783,7 @@ public class ResourceChecker : EditorWindow
 				tMissing.type = "mesh";
 				tMissing.name = tMeshFilter.transform.name;
 				MissingObjects.Add(tMissing);
-				thingsMissing = true;
+				hasMissingItems = true;
 			}
 
 			var meshRenderrer = tMeshFilter.transform.GetComponent<MeshRenderer>();
@@ -795,7 +795,7 @@ public class ResourceChecker : EditorWindow
 				tMissing.type = "material";
 				tMissing.name = tMeshFilter.transform.name;
 				MissingObjects.Add(tMissing);
-				thingsMissing = true;
+				hasMissingItems = true;
 			}
 		}
 
@@ -823,7 +823,7 @@ public class ResourceChecker : EditorWindow
 				tMissing.type = "mesh";
 				tMissing.name = tSkinnedMeshRenderer.transform.name;
 				MissingObjects.Add(tMissing);
-				thingsMissing = true;
+				hasMissingItems = true;
 			}
 
 			if (tSkinnedMeshRenderer.sharedMaterial == null)
@@ -833,7 +833,7 @@ public class ResourceChecker : EditorWindow
 				tMissing.type = "material";
 				tMissing.name = tSkinnedMeshRenderer.transform.name;
 				MissingObjects.Add(tMissing);
-				thingsMissing = true;
+				hasMissingItems = true;
 			}
 		}
 
