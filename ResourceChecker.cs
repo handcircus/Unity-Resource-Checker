@@ -18,7 +18,7 @@ namespace handcircus.ResourceCheck
 public class ResourceChecker : EditorWindow
 {
 	private string[] inspectToolbarStrings = { "Textures", "Materials", "Meshes" };
-	private string[] inspectToolbarStrings2 = { "Textures", "Materials", "Meshes", "Missing" };
+	private string[] inspectToolbarStringsWithMissing = { "Textures", "Materials", "Meshes", "Missing" };
 
 	private bool IncludeDisabledObjects = true;
 	private bool IncludeSpriteAnimations = true;
@@ -95,9 +95,10 @@ public class ResourceChecker : EditorWindow
 		GUILayout.Label("Materials " + ActiveMaterials.Count);
 		GUILayout.Label("Meshes " + ActiveMeshDetails.Count + " - " + TotalMeshVertices + " verts");
 		GUILayout.EndHorizontal();
+
 		if (thingsMissing == true)
 		{
-			ActiveInspectType = (InspectType)GUILayout.Toolbar((int)ActiveInspectType, inspectToolbarStrings2);
+			ActiveInspectType = (InspectType)GUILayout.Toolbar((int)ActiveInspectType, inspectToolbarStringsWithMissing);
 		}
 		else
 		{
