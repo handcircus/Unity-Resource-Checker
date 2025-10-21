@@ -15,57 +15,52 @@ using Object = UnityEngine.Object;
 
 namespace handcircus.ResourceCheck
 {
-public class ResourceChecker : EditorWindow 
+public class ResourceChecker : EditorWindow
 {
-	string[] inspectToolbarStrings = {"Textures", "Materials","Meshes"};
-	string[] inspectToolbarStrings2 = {"Textures", "Materials","Meshes", "Missing"};
+	private string[] inspectToolbarStrings = { "Textures", "Materials", "Meshes" };
+	private string[] inspectToolbarStrings2 = { "Textures", "Materials", "Meshes", "Missing" };
 
-	enum InspectType 
-	{
-		Textures,Materials,Meshes,Missing
-	};
+	private bool IncludeDisabledObjects = true;
+	private bool IncludeSpriteAnimations = true;
+	private bool IncludeScriptReferences = true;
+	private bool IncludeGuiElements = true;
+	private bool IncludeLightmapTextures = true;
+	private bool thingsMissing = false;
 
-	bool IncludeDisabledObjects=true;
-	bool IncludeSpriteAnimations=true;
-	bool IncludeScriptReferences=true;
-	bool IncludeGuiElements=true;
-	bool IncludeLightmapTextures=true;
-	bool thingsMissing = false;
+	private InspectType ActiveInspectType = InspectType.Textures;
 
-	InspectType ActiveInspectType=InspectType.Textures;
+	private float ThumbnailWidth = 40;
+	private float ThumbnailHeight = 40;
 
-	float ThumbnailWidth=40;
-	float ThumbnailHeight=40;
+	private List<TextureDetails> ActiveTextures = new List<TextureDetails>();
+	private List<MaterialDetails> ActiveMaterials = new List<MaterialDetails>();
+	private List<MeshDetails> ActiveMeshDetails = new List<MeshDetails>();
+	private List<MissingGraphic> MissingObjects = new List<MissingGraphic>();
 
-	List<TextureDetails> ActiveTextures=new List<TextureDetails>();
-	List<MaterialDetails> ActiveMaterials=new List<MaterialDetails>();
-	List<MeshDetails> ActiveMeshDetails=new List<MeshDetails>();
-	List<MissingGraphic> MissingObjects = new List<MissingGraphic> ();
+	private Vector2 textureListScrollPos = new Vector2(0, 0);
+	private Vector2 materialListScrollPos = new Vector2(0, 0);
+	private Vector2 meshListScrollPos = new Vector2(0, 0);
+	private Vector2 missingListScrollPos = new Vector2(0, 0);
 
-	Vector2 textureListScrollPos=new Vector2(0,0);
-	Vector2 materialListScrollPos=new Vector2(0,0);
-	Vector2 meshListScrollPos=new Vector2(0,0);
-	Vector2 missingListScrollPos = new Vector2 (0,0);
+	private int TotalTextureMemory = 0;
+	private int TotalMeshVertices = 0;
 
-	int TotalTextureMemory=0;
-	int TotalMeshVertices=0;
+	private bool ctrlPressed = false;
 
-	bool ctrlPressed=false;
+	private static int MinWidth = 475;
+	private Color defColor;
 
-	static int MinWidth=475;
-	Color defColor;
-
-	bool collectedInPlayingMode;
+	private bool collectedInPlayingMode;
 
 	[MenuItem("Window/Resource Checker")]
-	static void Init()
+	private static void Init()
 	{
 		ResourceChecker window = (ResourceChecker)EditorWindow.GetWindow(typeof(ResourceChecker));
 		window.CheckResources();
 		window.minSize = new Vector2(MinWidth, 475);
 	}
 
-	void OnGUI()
+	private void OnGUI()
 	{
 		defColor = GUI.color;
 		IncludeDisabledObjects =
@@ -172,7 +167,7 @@ public class ResourceChecker : EditorWindow
 		foreach (MeshDetails tMeshDetails in ActiveMeshDetails) TotalMeshVertices += tMeshDetails.mesh.vertexCount;
 	}
 
-	int GetBitsPerPixel(TextureFormat format)
+	private int GetBitsPerPixel(TextureFormat format)
 	{
 		switch (format)
 		{
@@ -226,7 +221,7 @@ public class ResourceChecker : EditorWindow
 		return 0;
 	}
 
-	int CalculateTextureSizeBytes(Texture tTexture)
+	private int CalculateTextureSizeBytes(Texture tTexture)
 	{
 		int tWidth = tTexture.width;
 		int tHeight = tTexture.height;
@@ -276,7 +271,7 @@ public class ResourceChecker : EditorWindow
 		return 0;
 	}
 
-	void SelectObject(Object selectedObject, bool append)
+	private void SelectObject(Object selectedObject, bool append)
 	{
 		if (append)
 		{
@@ -290,7 +285,7 @@ public class ResourceChecker : EditorWindow
 		else Selection.activeObject = selectedObject;
 	}
 
-	void SelectObjects(List<Object> selectedObjects, bool append)
+	private void SelectObjects(List<Object> selectedObjects, bool append)
 	{
 		if (append)
 		{
@@ -301,7 +296,7 @@ public class ResourceChecker : EditorWindow
 		else Selection.objects = selectedObjects.ToArray();
 	}
 
-	void ListTextures()
+	private void ListTextures()
 	{
 		textureListScrollPos = EditorGUILayout.BeginScrollView(textureListScrollPos);
 
@@ -376,7 +371,7 @@ public class ResourceChecker : EditorWindow
 		EditorGUILayout.EndScrollView();
 	}
 
-	void ListMaterials()
+	private void ListMaterials()
 	{
 		materialListScrollPos = EditorGUILayout.BeginScrollView(materialListScrollPos);
 
@@ -435,7 +430,7 @@ public class ResourceChecker : EditorWindow
 	/// <summary>
 	/// Sort by RenderQueue
 	/// </summary>
-	static int MaterialSorter(MaterialDetails first, MaterialDetails second)
+	private static int MaterialSorter(MaterialDetails first, MaterialDetails second)
 	{
 		var firstIsNull = first.material == null;
 		var secondIsNull = second.material == null;
@@ -447,7 +442,7 @@ public class ResourceChecker : EditorWindow
 		return first.material.renderQueue - second.material.renderQueue;
 	}
 
-	void ListMeshes()
+	private void ListMeshes()
 	{
 		meshListScrollPos = EditorGUILayout.BeginScrollView(meshListScrollPos);
 
@@ -524,7 +519,7 @@ public class ResourceChecker : EditorWindow
 		EditorGUILayout.EndScrollView();
 	}
 
-	void ListMissing()
+	private void ListMissing()
 	{
 		missingListScrollPos = EditorGUILayout.BeginScrollView(missingListScrollPos);
 		foreach (MissingGraphic dMissing in MissingObjects)
@@ -554,7 +549,7 @@ public class ResourceChecker : EditorWindow
 		EditorGUILayout.EndScrollView();
 	}
 
-	string FormatSizeString(int memSizeKB)
+	private string FormatSizeString(int memSizeKB)
 	{
 		if (memSizeKB < 1024) return "" + memSizeKB + "k";
 		else
@@ -564,7 +559,7 @@ public class ResourceChecker : EditorWindow
 		}
 	}
 
-	TextureDetails FindTextureDetails(Texture tTexture)
+	private TextureDetails FindTextureDetails(Texture tTexture)
 	{
 		foreach (TextureDetails tTextureDetails in ActiveTextures)
 		{
@@ -575,7 +570,7 @@ public class ResourceChecker : EditorWindow
 
 	}
 
-	MaterialDetails FindMaterialDetails(Material tMaterial)
+	private MaterialDetails FindMaterialDetails(Material tMaterial)
 	{
 		foreach (MaterialDetails tMaterialDetails in ActiveMaterials)
 		{
@@ -586,7 +581,7 @@ public class ResourceChecker : EditorWindow
 
 	}
 
-	MeshDetails FindMeshDetails(Mesh tMesh)
+	private MeshDetails FindMeshDetails(Mesh tMesh)
 	{
 		foreach (MeshDetails tMeshDetails in ActiveMeshDetails)
 		{
@@ -596,7 +591,7 @@ public class ResourceChecker : EditorWindow
 		return null;
 	}
 
-	void CheckResources()
+	private void CheckResources()
 	{
 		ActiveTextures.Clear();
 		ActiveMaterials.Clear();
