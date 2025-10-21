@@ -26,6 +26,8 @@ public class ResourceChecker : EditorWindow
 	private bool IncludeGuiElements = true;
 	private bool IncludeLightmapTextures = true;
 	private bool hasMissingItems = false;
+	private Rect missingItemsRect = new Rect(8, 93, 300, 25);
+	private string missingItemsMessage = "Some GameObjects are missing graphical elements.";
 
 	private InspectType ActiveInspectType = InspectType.Textures;
 
@@ -51,6 +53,8 @@ public class ResourceChecker : EditorWindow
 	private Color defaultGuiColor;
 
 	private bool collectedInPlayingMode;
+	
+	private GUILayoutOption guiOptions = GUILayout.Width(300);
 
 	[MenuItem("Window/handcircus/Resource Checker")]
 	private static void Init()
@@ -63,17 +67,16 @@ public class ResourceChecker : EditorWindow
 	private void OnGUI()
 	{
 		defaultGuiColor = GUI.color;
-		IncludeDisabledObjects =
-			GUILayout.Toggle(IncludeDisabledObjects, "Include disabled objects", GUILayout.Width(300));
-		IncludeSpriteAnimations =
-			GUILayout.Toggle(IncludeSpriteAnimations, "Look in sprite animations", GUILayout.Width(300));
+		IncludeDisabledObjects = GUILayout.Toggle(IncludeDisabledObjects, "Include disabled objects", guiOptions);
+		IncludeSpriteAnimations = GUILayout.Toggle(IncludeSpriteAnimations, "Look in sprite animations", guiOptions);
+		
 		GUI.color = new Color(0.8f, 0.8f, 1.0f, 1.0f);
-		IncludeScriptReferences =
-			GUILayout.Toggle(IncludeScriptReferences, "Look in behavior fields", GUILayout.Width(300));
+		IncludeScriptReferences = GUILayout.Toggle(IncludeScriptReferences, "Look in behavior fields", guiOptions);
+		
 		GUI.color = new Color(1.0f, 0.95f, 0.8f, 1.0f);
-		IncludeGuiElements = GUILayout.Toggle(IncludeGuiElements, "Look in GUI elements", GUILayout.Width(300));
-		IncludeLightmapTextures =
-			GUILayout.Toggle(IncludeLightmapTextures, "Look in Lightmap textures", GUILayout.Width(300));
+		IncludeGuiElements = GUILayout.Toggle(IncludeGuiElements, "Look in GUI elements", guiOptions);
+		IncludeLightmapTextures = GUILayout.Toggle(IncludeLightmapTextures, "Look in Lightmap textures", guiOptions);
+		
 		GUI.color = defaultGuiColor;
 		GUILayout.BeginArea(new Rect(position.width - 85, 5, 100, 65));
 		if (GUILayout.Button("Calculate", GUILayout.Width(80), GUILayout.Height(40)))
@@ -86,8 +89,7 @@ public class ResourceChecker : EditorWindow
 		GUILayout.Space(30);
 		if (hasMissingItems == true)
 		{
-			EditorGUI.HelpBox(new Rect(8, 93, 300, 25), "Some GameObjects are missing graphical elements.",
-				MessageType.Error);
+			EditorGUI.HelpBox(missingItemsRect, missingItemsMessage, MessageType.Error);
 		}
 
 		GUILayout.BeginHorizontal();
@@ -162,10 +164,12 @@ public class ResourceChecker : EditorWindow
 		});
 
 		TotalTextureMemory = 0;
-		foreach (TextureDetails tTextureDetails in ActiveTextures) TotalTextureMemory += tTextureDetails.memSizeKB;
+		foreach (TextureDetails tTextureDetails in ActiveTextures)
+			TotalTextureMemory += tTextureDetails.memSizeKB;
 
 		TotalMeshVertices = 0;
-		foreach (MeshDetails tMeshDetails in ActiveMeshDetails) TotalMeshVertices += tMeshDetails.mesh.vertexCount;
+		foreach (MeshDetails tMeshDetails in ActiveMeshDetails)
+			TotalMeshVertices += tMeshDetails.mesh.vertexCount;
 	}
 
 	private int GetBitsPerPixel(TextureFormat format)
